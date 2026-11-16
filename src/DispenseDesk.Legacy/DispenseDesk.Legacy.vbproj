@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Frozen copy of the original VB.NET POS pricing module. Do not change behaviour here:
+       it exists so characterization tests can compare it with the C# port in DispenseDesk.Domain. -->
+  <PropertyGroup>
+    <RootNamespace>DispenseDesk.Legacy</RootNamespace>
+    <TargetFramework>net11.0</TargetFramework>
+    <OptionStrict>On</OptionStrict>
+    <OptionExplicit>On</OptionExplicit>
+    <OptionInfer>On</OptionInfer>
+  </PropertyGroup>
+</Project>
