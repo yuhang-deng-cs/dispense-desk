@@ -1,0 +1,60 @@
+﻿<Window x:Class="DispenseDesk.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:DispenseDesk.Presentation;assembly=DispenseDesk.Presentation"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="DispenseDesk - Pharmacy POS &amp; Dispensing"
+        Width="1280" Height="800" MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Background}"
+        FontFamily="Segoe UI" FontSize="13">
+    <DockPanel>
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Accent}" Padding="16,10">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="DispenseDesk" Foreground="White" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="  Pharmacy point of sale &amp; dispensing (demo data)" Foreground="#CCFFFFFF"
+                           VerticalAlignment="Bottom" Margin="0,0,0,2" />
+            </StackPanel>
+        </Border>
+
+        <!-- Status bar: shows the active screen's last message -->
+        <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="12,6">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="Working..." Foreground="{StaticResource Muted}"
+                           Visibility="{Binding SelectedPage.IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                <TextBlock Text="{Binding SelectedPage.StatusMessage}" TextTrimming="CharacterEllipsis">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource AccentDark}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedPage.StatusIsError}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource Danger}" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </DockPanel>
+        </Border>
+
+        <TabControl ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
+                    Margin="8" Padding="4" BorderBrush="{StaticResource Border}" Background="{StaticResource Background}">
+            <TabControl.ItemContainerStyle>
+                <Style TargetType="TabItem">
+                    <Setter Property="Padding" Value="16,6" />
+                    <Setter Property="FontSize" Value="14" />
+                </Style>
+            </TabControl.ItemContainerStyle>
+            <TabControl.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Title}" />
+                </DataTemplate>
+            </TabControl.ItemTemplate>
+        </TabControl>
+    </DockPanel>
+</Window>

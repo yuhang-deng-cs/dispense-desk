@@ -1,0 +1,114 @@
+<UserControl x:Class="DispenseDesk.Wpf.Views.InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:DispenseDesk.Presentation;assembly=DispenseDesk.Presentation"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:InventoryViewModel}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*" />
+            <ColumnDefinition Width="1.3*" MinWidth="340" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top">
+                    <Button DockPanel.Dock="Right" Content="Refresh" Command="{Binding RefreshCommand}" Margin="0" />
+                    <TextBlock Style="{StaticResource SectionTitle}">
+                        <Run Text="Stock on hand" />
+                        <Run Text="{Binding LowStockCount, StringFormat='  ({0} below reorder level)', Mode=OneWay}"
+                             Foreground="{StaticResource Warning}" FontWeight="Normal" />
+                    </TextBlock>
+                </DockPanel>
+                <DataGrid ItemsSource="{Binding Stock}" IsReadOnly="True">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding NeedsReorder}" Value="True">
+                                    <Setter Property="Background" Value="#FFF4E5" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Product" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="Sch." Binding="{Binding ScheduleCode}" Width="45" />
+                        <DataGridTextColumn Header="In date" Binding="{Binding UsableQuantity}" Width="60" />
+                        <DataGridTextColumn Header="Expired" Binding="{Binding ExpiredQuantity}" Width="60" />
+                        <DataGridTextColumn Header="Reorder at" Binding="{Binding ReorderLevel}" Width="75" />
+                        <DataGridTextColumn Header="Next expiry" Binding="{Binding NextExpiry, StringFormat='{}{0:dd/MM/yyyy}'}" Width="85" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Style="{StaticResource Card}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Content="Write off expired" Command="{Binding WriteOffExpiredCommand}" Margin="0" />
+                        <TextBlock Style="{StaticResource SectionTitle}">
+                            <Run Text="Expiring within" /> <Run Text="{Binding ExpiryWindowDays, Mode=OneWay}" /> <Run Text="days" />
+                        </TextBlock>
+                    </DockPanel>
+                    <DataGrid ItemsSource="{Binding ExpiringBatches}" IsReadOnly="True">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsExpired}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource Danger}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Product" Binding="{Binding ProductName}" Width="*" />
+                            <DataGridTextColumn Header="Batch" Binding="{Binding BatchNumber}" Width="65" />
+                            <DataGridTextColumn Header="Expiry" Binding="{Binding ExpiryDate, StringFormat='{}{0:dd/MM/yyyy}'}" Width="80" />
+                            <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="40" />
+                            <DataGridTextColumn Header="Days" Binding="{Binding DaysLeft}" Width="45" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Receive stock" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Product" Style="{StaticResource Label}" />
+                    <ComboBox ItemsSource="{Binding Stock}" SelectedItem="{Binding ReceiveProduct}" DisplayMemberPath="Name" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="70" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Batch no." Style="{StaticResource Label}" />
+                            <TextBox Text="{Binding ReceiveBatchNumber, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Expiry" Style="{StaticResource Label}" />
+                            <DatePicker SelectedDate="{Binding ReceiveExpiry}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Qty" Style="{StaticResource Label}" />
+                            <TextBox Text="{Binding ReceiveQuantityText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Grid>
+                    <Button Content="Receive" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"
+                            Margin="0,10,0,0" Command="{Binding ReceiveCommand}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
