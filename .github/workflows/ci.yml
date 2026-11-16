@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # Business logic, EF Core, view models and the VB.NET characterization tests,
+  # against SQLite and a real SQL Server 2022 container (applies the EF migrations).
+  test:
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "DispenseDesk!Ci2026"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'DispenseDesk!Ci2026' -C -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DISPENSEDESK_SQLSERVER: "Server=localhost,1433;User Id=sa;Password=DispenseDesk!Ci2026;TrustServerCertificate=True"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Test
+        run: dotnet test tests/DispenseDesk.Tests --configuration Release --logger "console;verbosity=normal" --collect:"XPlat Code Coverage"
+
+  # The WPF app only builds on Windows.
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build solution (including WPF)
+        run: dotnet build DispenseDesk.sln --configuration Release
+      - name: Test (SQLite)
+        run: dotnet test tests/DispenseDesk.Tests --configuration Release --no-build
