@@ -8,6 +8,12 @@ characterization tests.
 
 ![Point of sale](docs/images/pos.png)
 
+## Review the migration
+
+Compare the [VB.NET calculation](src/DispenseDesk.Legacy/LegacyPosCalc.vb) with the [parity tests](tests/DispenseDesk.Tests/Legacy/LegacyParityTests.cs). Those cases capture compatibility with the legacy implementation. For the expected business rules, inspect the [pricing tests](tests/DispenseDesk.Tests/Domain/PricingTests.cs) separately. Follow a checkout through [SaleService](src/DispenseDesk.Core/SaleService.cs).
+
+This is an educational simulation with AI-generated code. Use synthetic data only.
+
 ## What it does
 
 **Point of sale**
